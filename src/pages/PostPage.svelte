@@ -10,10 +10,11 @@
   import { createPost } from '@/services/post';
   import { ui } from '@/stores/ui';
   import { feedStore } from '@/stores/feed';
-  import type { CatTag } from '@/types';
+  import type { CatTag, ImageEditMetadata, CreatePostRequest } from '@/types';
 
   let content = '';
   let images: string[] = [];
+  let imageEditMetadata: ImageEditMetadata[] = [];
   let catTags: CatTag[] = [];
   let topicTags: string[] = [];
   let topicInput = '';
@@ -27,9 +28,16 @@
     editingImageIndex = index;
   }
 
-  function handleImageEditConfirm(processedImage: string) {
+  function handleImageEditConfirm(e: CustomEvent<{ image: string; metadata: ImageEditMetadata }>) {
     if (editingImageIndex >= 0) {
-      images = images.map((img, i) => i === editingImageIndex ? processedImage : img);
+      const { image, metadata } = e.detail;
+      images = images.map((img, i) => i === editingImageIndex ? image : img);
+      imageEditMetadata = imageEditMetadata.map((m, i) => i === editingImageIndex ? metadata : m);
+      if (imageEditMetadata.length <= editingImageIndex) {
+        const newMetadata = [...imageEditMetadata];
+        newMetadata[editingImageIndex] = metadata;
+        imageEditMetadata = newMetadata;
+      }
     }
     editingImageIndex = -1;
   }
@@ -65,13 +73,30 @@
 
     isSubmitting = true;
     try {
-      const newPost = await createPost({
+      const postData: CreatePostRequest = {
         content: content.trim(),
         images,
         catTags,
         topics: topicTags,
         visibility: isPublic ? 'public' : 'friends',
-      });
+      };
+
+      if (imageEditMetadata.length > 0) {
+        const normalizedMetadata: ImageEditMetadata[] = [];
+        for (let i = 0; i < images.length; i++) {
+          normalizedMetadata.push(imageEditMetadata[i] || {
+            filterId: 'none',
+            rotation: 0,
+            flipX: false,
+            flipY: false,
+            stickers: [],
+            exportQuality: 0.92,
+          });
+        }
+        postData.imageEditMetadata = normalizedMetadata;
+      }
+
+      const newPost = await createPost(postData);
       feedStore.addPost(newPost);
       ui.showToast('发布成功！', 'success');
       navigate('/');
@@ -124,6 +149,7 @@
 
     <ImageUploader 
       bind:images 
+      bind:imageEditMetadata
       on:edit={(e) => handleEditImage(e.detail)}
     />
 

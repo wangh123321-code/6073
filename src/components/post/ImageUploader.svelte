@@ -1,10 +1,12 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
-  import { Plus, X, Image as ImageIcon } from 'lucide-svelte';
+  import { Plus, X, Image as ImageIcon, Sparkles } from 'lucide-svelte';
   import { fileToDataURL } from '@/utils/image';
   import { showToast } from '@/stores/ui';
+  import type { ImageEditMetadata } from '@/types';
   
   export let images: string[] = [];
+  export let imageEditMetadata: ImageEditMetadata[] = [];
   export let maxImages = 9;
   
   const dispatch = createEventDispatcher();
@@ -45,7 +47,12 @@
   
   function removeImage(index: number) {
     images = images.filter((_, i) => i !== index);
+    imageEditMetadata = imageEditMetadata.filter((_, i) => i !== index);
     dispatch('change', images);
+  }
+
+  function hasEditMetadata(index: number): boolean {
+    return !!imageEditMetadata[index] && imageEditMetadata[index].filterId !== 'none';
   }
   
   function handleDragOver(e: DragEvent) {
@@ -78,6 +85,12 @@
     {#each images as img, i}
       <div class="relative aspect-square rounded-2xl overflow-hidden group">
         <img src={img} alt="" class="w-full h-full object-cover" />
+        {#if hasEditMetadata(i)}
+          <div class="absolute top-2 right-2 px-2 py-0.5 bg-primary-500 text-white text-xs rounded-full flex items-center gap-1">
+            <Sparkles size={10} />
+            <span>已编辑</span>
+          </div>
+        {/if}
         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
           <button 
             class="p-2 bg-white/90 rounded-full text-gray-700 hover:bg-white transition-colors"
