@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { navigate, useLocation } from 'svelte-routing';
+  import { navigate } from 'svelte-routing';
   import { ArrowLeft, Heart, MessageCircle, Share2, Bookmark, MoreHorizontal } from 'lucide-svelte';
   import type { Post } from '@/types';
   import { formatTime, formatNumber, formatAge } from '@/utils/format';
@@ -15,8 +15,8 @@
   import CommentSection from '@/components/comment/CommentSection.svelte';
   import Button from '@/components/common/Button.svelte';
 
-  const location = useLocation();
-  const postId = location.pathname.split('/').pop() || '';
+  export let id: string = '';
+  let postId = '';
 
   let post: Post | null = null;
   let loading = true;
@@ -108,15 +108,23 @@
   }
 
   function goBack() {
-    navigate(-1 as unknown as string);
+    window.history.back();
   }
 
   function goToTopic(topic: string) {
-    navigate(`/topic?tag=${encodeURIComponent(topic)}`);
+    navigate(`/topic/${encodeURIComponent(topic)}`);
+  }
+
+  $: if (id) {
+    postId = id;
+    loadPost();
   }
 
   onMount(() => {
-    loadPost();
+    if (id) {
+      postId = id;
+      loadPost();
+    }
   });
 </script>
 
@@ -152,7 +160,7 @@
     <div class="card p-6 space-y-4">
       <div class="flex items-start gap-3">
         <button on:click={() => goToProfile(post.userId)}>
-          <Avatar src={post.userAvatar} name={post.username} size={48} verified={post.userVerified} />
+          <Avatar src={post.user.avatar} name={post.user.username} size={48} verified={post.user.isVerified} />
         </button>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2">
@@ -160,9 +168,9 @@
               class="font-semibold text-gray-800 hover:text-primary-500 transition-colors"
               on:click={() => goToProfile(post.userId)}
             >
-              {post.username}
+              {post.user.username}
             </button>
-            {#if post.userVerified}
+            {#if post.user.isVerified}
               <div class="w-4 h-4 bg-primary-500 rounded-full flex items-center justify-center">
                 <svg viewBox="0 0 24 24" fill="white" class="w-3 h-3">
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
@@ -215,9 +223,9 @@
         </div>
       {/if}
 
-      {#if post.topicTags && post.topicTags.length > 0}
+      {#if post.topics && post.topics.length > 0}
         <div class="flex flex-wrap gap-2">
-          {#each post.topicTags as tag}
+          {#each post.topics as tag}
             <Tag variant="soft" on:click={() => goToTopic(tag)}>
               #{tag}
             </Tag>

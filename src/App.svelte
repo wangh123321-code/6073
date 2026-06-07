@@ -25,8 +25,8 @@
 <Router on:routeChange={handleRouteChange}>
   <AppLayout>
     {#each routes as route}
-      <Route path={route.path}>
-        <svelte:component this={route.component} />
+      <Route path={route.path} let:params>
+        <svelte:component this={route.component} {...params} />
       </Route>
     {/each}
   </AppLayout>

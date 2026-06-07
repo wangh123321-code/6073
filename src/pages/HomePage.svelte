@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import VirtualFeed from '@/components/feed/VirtualFeed.svelte';
   import FeedTabs from '@/components/feed/FeedTabs.svelte';
-  import { feedStore, type FeedType } from '@/stores/feed';
+  import { feedStore, followedFeedStore, type FeedType } from '@/stores/feed';
   import Button from '@/components/common/Button.svelte';
   import { navigate } from 'svelte-routing';
   import { Plus } from 'lucide-svelte';
@@ -10,9 +10,16 @@
 
   let activeTab: FeedType = 'recommend';
 
+  $: currentStore = activeTab === 'follow' ? followedFeedStore : feedStore;
+  $: posts = $currentStore.posts;
+  $: loading = $currentStore.loading;
+  $: hasMore = $currentStore.hasMore;
+  $: refreshing = $currentStore.refreshing;
+
   function handleTabChange(tab: FeedType) {
     activeTab = tab;
-    feedStore.refresh(tab);
+    currentStore.setType(tab);
+    currentStore.refresh();
   }
 
   function handlePublish() {
@@ -23,8 +30,19 @@
     navigate('/post');
   }
 
+  function handleLoadMore() {
+    currentStore.loadMore();
+  }
+
+  function handleRefresh() {
+    currentStore.refresh();
+  }
+
   onMount(() => {
-    feedStore.loadMore(activeTab);
+    currentStore.setType(activeTab);
+    if ($currentStore.posts.length === 0) {
+      currentStore.loadMore();
+    }
   });
 </script>
 
@@ -44,5 +62,12 @@
 
   <FeedTabs {activeTab} on:change={(e) => handleTabChange(e.detail)} />
 
-  <VirtualFeed feedType={activeTab} />
+  <VirtualFeed 
+    {posts} 
+    {loading} 
+    {hasMore} 
+    {refreshing}
+    on:loadMore={handleLoadMore}
+    on:refresh={handleRefresh}
+  />
 </div>

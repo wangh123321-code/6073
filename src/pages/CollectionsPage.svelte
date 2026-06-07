@@ -21,8 +21,8 @@
         getCollectedPosts({ page: 1, pageSize: 50 }),
         getLikedPosts({ page: 1, pageSize: 50 }),
       ]);
-      collectedPosts = collectedRes.items;
-      likedPosts = likedRes.items;
+      collectedPosts = collectedRes.list;
+      likedPosts = likedRes.list;
     } catch (error) {
       ui.showToast('加载失败', 'error');
     } finally {
@@ -31,7 +31,7 @@
   }
 
   function goBack() {
-    navigate(-1 as unknown as string);
+    window.history.back();
   }
 
   onMount(() => {

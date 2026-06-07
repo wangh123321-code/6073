@@ -9,6 +9,7 @@
   import Tag from '@/components/common/Tag.svelte';
   import { createPost } from '@/services/post';
   import { ui } from '@/stores/ui';
+  import { feedStore } from '@/stores/feed';
   import type { CatTag } from '@/types';
 
   let content = '';
@@ -64,13 +65,14 @@
 
     isSubmitting = true;
     try {
-      await createPost({
+      const newPost = await createPost({
         content: content.trim(),
         images,
         catTags,
-        topicTags,
+        topics: topicTags,
         visibility: isPublic ? 'public' : 'friends',
       });
+      feedStore.addPost(newPost);
       ui.showToast('发布成功！', 'success');
       navigate('/');
     } catch (error) {
@@ -81,7 +83,7 @@
   }
 
   function goBack() {
-    navigate(-1 as unknown as string);
+    window.history.back();
   }
 </script>
 

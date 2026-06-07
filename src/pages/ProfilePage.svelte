@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { navigate, useLocation } from 'svelte-routing';
+  import { navigate } from 'svelte-routing';
   import { ArrowLeft, Grid3X3, Bookmark, Heart, Settings, UserPlus, UserCheck } from 'lucide-svelte';
   import type { User, CurrentUser, Post, CatProfile } from '@/types';
   import { formatNumber, formatAge } from '@/utils/format';
@@ -14,7 +14,7 @@
   import EmptyState from '@/components/common/EmptyState.svelte';
   import PostCard from '@/components/feed/PostCard.svelte';
 
-  const location = useLocation();
+  export let id: string = '';
   let userId = '';
   let unwatch: () => void;
 
@@ -55,9 +55,9 @@
         getCollectedPosts({ page: 1, pageSize: 20 }),
         getLikedPosts({ page: 1, pageSize: 20 }),
       ]);
-      posts = postsRes.items;
-      collectedPosts = collectedRes.items;
-      likedPosts = likedRes.items;
+      posts = postsRes.list;
+      collectedPosts = collectedRes.list;
+      likedPosts = likedRes.list;
     } catch (error) {
       console.error('加载动态失败', error);
     } finally {
@@ -86,17 +86,19 @@
   }
 
   function goBack() {
-    navigate(-1 as unknown as string);
+    window.history.back();
   }
 
-  function extractUserId() {
-    const parts = location.pathname.split('/');
-    return parts[2] || '';
+  $: if (id) {
+    userId = id;
+    loadProfile();
   }
 
   onMount(() => {
-    userId = extractUserId();
-    loadProfile();
+    if (id) {
+      userId = id;
+      loadProfile();
+    }
   });
 </script>
 

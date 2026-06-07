@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { navigate, useLocation } from 'svelte-routing';
+  import { navigate } from 'svelte-routing';
   import { ArrowLeft, Hash, TrendingUp, BookmarkPlus, Check, Share2 } from 'lucide-svelte';
   import type { Topic, Post } from '@/types';
   import { formatNumber } from '@/utils/format';
@@ -14,7 +14,7 @@
   import PostCard from '@/components/feed/PostCard.svelte';
   import Tag from '@/components/common/Tag.svelte';
 
-  const location = useLocation();
+  export let id: string = '';
   let topicId = '';
 
   let topic: Topic | null = null;
@@ -54,9 +54,9 @@
         topicId,
       });
       if (reset) {
-        posts = result.items;
+        posts = result.list;
       } else {
-        posts = [...posts, ...result.items];
+        posts = [...posts, ...result.list];
       }
       hasMore = result.hasMore;
       page += 1;
@@ -93,12 +93,7 @@
   }
 
   function goBack() {
-    navigate(-1 as unknown as string);
-  }
-
-  function extractTopicId() {
-    const parts = location.pathname.split('/');
-    return parts[2] || '';
+    window.history.back();
   }
 
   function handleScroll(e: Event) {
@@ -109,9 +104,16 @@
     }
   }
 
-  onMount(() => {
-    topicId = extractTopicId();
+  $: if (id) {
+    topicId = id;
     loadTopic();
+  }
+
+  onMount(() => {
+    if (id) {
+      topicId = id;
+      loadTopic();
+    }
   });
 </script>
 

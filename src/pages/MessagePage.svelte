@@ -88,7 +88,7 @@
   }
 
   function goBack() {
-    navigate(-1 as unknown as string);
+    window.history.back();
   }
 
   $: filteredMessages = activeTab === 'all' 
